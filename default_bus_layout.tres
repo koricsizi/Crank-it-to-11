@@ -1,0 +1,43 @@
+﻿[gd_resource type="AudioBusLayout" format=3 uid="uid://c1m2buslayout"]
+
+[sub_resource type="AudioEffectSpectrumAnalyzer" id="AudioEffectSpectrumAnalyzer_1"]
+buffer_length = 2.0
+
+[sub_resource type="AudioEffectDistortion" id="AudioEffectDistortion_1"]
+mode = 2
+pre_gain = 6.0
+keep_hf_hz = 16000.0
+drive = 0.7
+post_gain = -2.0
+
+[sub_resource type="AudioEffectCompressor" id="AudioEffectCompressor_1"]
+threshold = -8.0
+ratio = 6.0
+gain = 2.0
+attack_us = 20.0
+release_ms = 120.0
+
+[sub_resource type="AudioEffectAmplify" id="AudioEffectAmplify_1"]
+volume_db = 0.0
+
+[resource]
+bus/0/name = &"Master"
+bus/0/solo = false
+bus/0/mute = false
+bus/0/bypass_fx = false
+bus/0/volume_db = 0.0
+bus/0/send = &""
+bus/1/name = &"Music"
+bus/1/solo = false
+bus/1/mute = false
+bus/1/bypass_fx = false
+bus/1/volume_db = -2.0
+bus/1/send = &"Master"
+bus/1/effect/0/effect = SubResource("AudioEffectSpectrumAnalyzer_1")
+bus/1/effect/0/enabled = true
+bus/1/effect/1/effect = SubResource("AudioEffectDistortion_1")
+bus/1/effect/1/enabled = false
+bus/1/effect/2/effect = SubResource("AudioEffectCompressor_1")
+bus/1/effect/2/enabled = false
+bus/1/effect/3/effect = SubResource("AudioEffectAmplify_1")
+bus/1/effect/3/enabled = true
