@@ -1,4 +1,4 @@
-﻿[gd_scene load_steps=18 format=3 uid="uid://main_scene_overdrive"]
+﻿[gd_scene load_steps=19 format=3 uid="uid://main_scene_overdrive"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/visualizer.gd" id="2_viz"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/knob.gd" id="4_knob"]
 [ext_resource type="Shader" path="res://shaders/glitch.gdshader" id="5_glitch"]
 [ext_resource type="Environment" path="res://assets/main_env.tres" id="6_env"]
+[ext_resource type="Script" path="res://scripts/fader.gd" id="7_fader"]
+[ext_resource type="Script" path="res://scripts/mixer_button.gd" id="8_mbtn"]
 
 [sub_resource type="Gradient" id="Gradient_bg"]
 colors = PackedColorArray(0.04, 0.02, 0.08, 1, 0.01, 0.01, 0.03, 1)
@@ -127,7 +129,7 @@ script = ExtResource("3_bg")
 
 [node name="Visualizer" type="Node2D" parent="World"]
 unique_name_in_owner = true
-position = Vector2(800, 430)
+position = Vector2(700, 430)
 script = ExtResource("2_viz")
 
 [node name="Sparkles" type="GPUParticles2D" parent="World"]
@@ -168,14 +170,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
 
 [node name="VBox" type="VBoxContainer" parent="HUD"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="TopBar" type="HBoxContainer" parent="HUD/VBox"]
 layout_mode = 2
@@ -188,17 +190,17 @@ size_flags_horizontal = 3
 [node name="Title" type="Label" parent="HUD/VBox/TopBar/TitleBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.93, 1, 1)
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 38
 text = "OVERDRIVE: LIVE AT 11"
 
 [node name="Subtitle" type="Label" parent="HUD/VBox/TopBar/TitleBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.95, 1, 0.9)
-theme_override_font_sizes/font_size = 16
-text = "Keep the crowd loud. Keep the amp alive. Crank it when it counts."
+theme_override_font_sizes/font_size = 15
+text = "Run the whole DJ booth. Mix it hot. When the moment comes, crank it to 11."
 
 [node name="ScorePanel" type="Panel" parent="HUD/VBox/TopBar"]
-custom_minimum_size = Vector2(320, 84)
+custom_minimum_size = Vector2(300, 78)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
@@ -218,7 +220,7 @@ grow_vertical = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.45, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 28
 text = "SCORE 000000"
 horizontal_alignment = 2
 
@@ -233,10 +235,10 @@ horizontal_alignment = 2
 [node name="Middle" type="HBoxContainer" parent="HUD/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 20
+theme_override_constants/separation = 14
 
 [node name="LeftPanel" type="Panel" parent="HUD/VBox/Middle"]
-custom_minimum_size = Vector2(360, 0)
+custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
@@ -247,14 +249,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="LeftVBox" type="VBoxContainer" parent="HUD/VBox/Middle/LeftPanel/LeftMargin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="StatusTitle" type="Label" parent="HUD/VBox/Middle/LeftPanel/LeftMargin/LeftVBox"]
 unique_name_in_owner = true
@@ -267,19 +269,19 @@ text = "SHOW STATUS"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 1, 0.85, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 32
 text = "READY"
 
 [node name="HypeLabel" type="Label" parent="HUD/VBox/Middle/LeftPanel/LeftMargin/LeftVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.7, 0.9, 0.95)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "CROWD HYPE"
 
 [node name="HypeBar" type="ProgressBar" parent="HUD/VBox/Middle/LeftPanel/LeftMargin/LeftVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hype_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_hype_fill")
@@ -290,12 +292,12 @@ show_percentage = false
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.95, 1, 0.95)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "AMP HEAT"
 
 [node name="HeatBar" type="ProgressBar" parent="HUD/VBox/Middle/LeftPanel/LeftMargin/LeftVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_heat_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_heat_fill")
@@ -303,7 +305,7 @@ value = 10.0
 show_percentage = false
 
 [node name="Spacer" type="Control" parent="HUD/VBox/Middle/LeftPanel/LeftMargin/LeftVBox"]
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 
 [node name="PromptTitle" type="Label" parent="HUD/VBox/Middle/LeftPanel/LeftMargin/LeftVBox"]
@@ -315,10 +317,10 @@ text = "LIVE PROMPT"
 
 [node name="PromptLabel" type="Label" parent="HUD/VBox/Middle/LeftPanel/LeftMargin/LeftVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "Feel the room. Wait for the moment..."
 autowrap_mode = 3
 
@@ -336,8 +338,10 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 10
 theme_override_colors/font_color = Color(0.75, 0.78, 0.95, 0.75)
-theme_override_font_sizes/font_size = 14
-text = "Keys: 0-9, - = 10, = = 11, Space = 11 burst, R = restart"
+theme_override_font_sizes/font_size = 13
+text = "Drag faders/knob. Buttons toggle FX.
+Hit the prompted control in time.
+Some moments demand 11!"
 autowrap_mode = 3
 
 [node name="Center" type="Control" parent="HUD/VBox/Middle"]
@@ -365,36 +369,147 @@ text = "IT GOES TO 11!"
 horizontal_alignment = 1
 
 [node name="RightPanel" type="Panel" parent="HUD/VBox/Middle"]
-custom_minimum_size = Vector2(360, 0)
+custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="Knob" type="Control" parent="HUD/VBox/Middle/RightPanel"]
-unique_name_in_owner = true
+[node name="RightMargin" type="MarginContainer" parent="HUD/VBox/Middle/RightPanel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="RightVBox" type="VBoxContainer" parent="HUD/VBox/Middle/RightPanel/RightMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MixerTitle" type="Label" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.95, 1, 0.9)
+theme_override_font_sizes/font_size = 18
+text = "DJ MIXER"
+horizontal_alignment = 1
+
+[node name="MixerRow" type="HBoxContainer" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="BassFader" type="Control" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox/MixerRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("7_fader")
+control_id = "bass"
+label_text = "BASS"
+value = 5
+accent_color = Color(1, 0.55, 0.2, 1)
+
+[node name="MidFader" type="Control" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox/MixerRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("7_fader")
+control_id = "mid"
+label_text = "MID"
+value = 5
+accent_color = Color(0.45, 1, 0.6, 1)
+
+[node name="HighFader" type="Control" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox/MixerRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("7_fader")
+control_id = "high"
+label_text = "HIGH"
+value = 5
+accent_color = Color(0.4, 0.85, 1, 1)
+
+[node name="MasterFader" type="Control" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox/MixerRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("7_fader")
+control_id = "master"
+label_text = "MASTER"
+value = 5
+accent_color = Color(1, 0.85, 0.25, 1)
+
+[node name="RightColumn" type="VBoxContainer" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox/MixerRow"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="DriveLabel" type="Label" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox/MixerRow/RightColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.5, 0.6, 0.95)
+theme_override_font_sizes/font_size = 16
+text = "DRIVE / CRANK"
+horizontal_alignment = 1
+
+[node name="Knob" type="Control" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox/MixerRow/RightColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+size_flags_vertical = 3
 script = ExtResource("4_knob")
 
-[node name="KnobArea" type="Control" parent="HUD/VBox/Middle/RightPanel/Knob"]
+[node name="KnobArea" type="Control" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox/MixerRow/RightColumn/Knob"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -140.0
-offset_top = -100.0
-offset_right = 140.0
-offset_bottom = 180.0
+offset_left = -105.0
+offset_top = -85.0
+offset_right = 105.0
+offset_bottom = 125.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="ButtonsRow" type="HBoxContainer" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox/MixerRow/RightColumn"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DropButton" type="Control" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox/MixerRow/RightColumn/ButtonsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("8_mbtn")
+control_id = "drop"
+label_text = "DROP"
+accent_color = Color(1, 0.35, 0.45, 1)
+
+[node name="EchoButton" type="Control" parent="HUD/VBox/Middle/RightPanel/RightMargin/RightVBox/MixerRow/RightColumn/ButtonsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("8_mbtn")
+control_id = "echo"
+label_text = "ECHO"
+accent_color = Color(0.4, 0.9, 1, 1)
+
 [node name="BottomBar" type="Panel" parent="HUD/VBox"]
-custom_minimum_size = Vector2(0, 86)
+custom_minimum_size = Vector2(0, 74)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
@@ -406,9 +521,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 12
+theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_bottom = 10
 
 [node name="BottomHBox" type="HBoxContainer" parent="HUD/VBox/BottomBar/BottomMargin"]
 layout_mode = 2

@@ -1,12 +1,10 @@
-﻿[gd_resource type="AudioBusLayout" format=3 uid="uid://c1m2buslayout"]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://cp7ob4om54mi3"]
 
 [sub_resource type="AudioEffectSpectrumAnalyzer" id="AudioEffectSpectrumAnalyzer_1"]
-buffer_length = 2.0
 
 [sub_resource type="AudioEffectDistortion" id="AudioEffectDistortion_1"]
 mode = 2
 pre_gain = 6.0
-keep_hf_hz = 16000.0
 drive = 0.7
 post_gain = -2.0
 
@@ -14,19 +12,11 @@ post_gain = -2.0
 threshold = -8.0
 ratio = 6.0
 gain = 2.0
-attack_us = 20.0
 release_ms = 120.0
 
 [sub_resource type="AudioEffectAmplify" id="AudioEffectAmplify_1"]
-volume_db = 0.0
 
 [resource]
-bus/0/name = &"Master"
-bus/0/solo = false
-bus/0/mute = false
-bus/0/bypass_fx = false
-bus/0/volume_db = 0.0
-bus/0/send = &""
 bus/1/name = &"Music"
 bus/1/solo = false
 bus/1/mute = false

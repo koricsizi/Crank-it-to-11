@@ -1,6 +1,6 @@
-﻿[gd_scene format=3 uid="uid://c5q7m2n8menu1"]
+[gd_scene format=3 uid="uid://bdwskh7ws1lm6"]
 
-[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://dtmptp3fxnwf0" path="res://scripts/main_menu.gd" id="1_menu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.07, 0.06, 0.11, 0.96)
@@ -16,6 +16,18 @@ corner_radius_bottom_left = 18
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 10
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.1, 0.09, 0.16, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.75, 1, 0.22)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inner"]
 bg_color = Color(0.11, 0.1, 0.17, 0.96)
 border_width_left = 2
@@ -28,7 +40,7 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=1533148501]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,7 +49,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="BG" type="ColorRect" parent="."]
+[node name="BG" type="ColorRect" parent="." unique_id=1893711159]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -46,7 +58,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.05, 0.04, 0.09, 1)
 
-[node name="BGAccent" type="ColorRect" parent="."]
+[node name="BGAccent" type="ColorRect" parent="." unique_id=1726810109]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -55,7 +67,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.18, 0.08, 0.28, 0.18)
 
-[node name="TopGlow" type="ColorRect" parent="."]
+[node name="TopGlow" type="ColorRect" parent="." unique_id=1949238290]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -63,159 +75,285 @@ offset_bottom = 260.0
 grow_horizontal = 2
 color = Color(0.45, 0.12, 0.45, 0.18)
 
-[node name="MainPanel" type="Panel" parent="."]
+[node name="MainPanel" type="Panel" parent="." unique_id=967911799]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -470.0
-offset_top = -380.0
-offset_right = 470.0
-offset_bottom = 380.0
+offset_left = -620.0
+offset_top = -360.0
+offset_right = 620.0
+offset_bottom = 360.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBox" type="VBoxContainer" parent="MainPanel"]
+[node name="Margin" type="MarginContainer" parent="MainPanel" unique_id=430182880]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = 34.0
-offset_right = -40.0
-offset_bottom = -34.0
+offset_left = 28.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 14
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
 
-[node name="Title" type="Label" parent="MainPanel/VBox"]
+[node name="RootVBox" type="VBoxContainer" parent="MainPanel/Margin" unique_id=162550700]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="VBoxContainer" parent="MainPanel/Margin/RootVBox" unique_id=1130174050]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="MainPanel/Margin/RootVBox/Header" unique_id=1646391264]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.45, 0.62, 1)
-theme_override_font_sizes/font_size = 62
+theme_override_font_sizes/font_size = 58
 text = "OVERDRIVE"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="MainPanel/VBox"]
+[node name="Subtitle" type="Label" parent="MainPanel/Margin/RootVBox/Header" unique_id=252363776]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 28
 text = "LIVE AT 11"
 horizontal_alignment = 1
 
-[node name="Tagline" type="Label" parent="MainPanel/VBox"]
+[node name="Tagline" type="Label" parent="MainPanel/Margin/RootVBox/Header" unique_id=125583389]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.86, 1, 0.82)
-theme_override_font_sizes/font_size = 18
-text = "Run the loudest show on Earth. Survive the set. Get paid."
+theme_override_colors/font_color = Color(0.85, 0.86, 1, 0.78)
+theme_override_font_sizes/font_size = 16
+text = "Run the loudest DJ booth on Earth. Survive the set. Get paid."
 horizontal_alignment = 1
-autowrap_mode = 3
 
-[node name="WalletLabel" type="Label" parent="MainPanel/VBox"]
+[node name="Content" type="HBoxContainer" parent="MainPanel/Margin/RootVBox" unique_id=1579625578]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="LeftColumn" type="VBoxContainer" parent="MainPanel/Margin/RootVBox/Content" unique_id=732260674]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.2
+theme_override_constants/separation = 14
+
+[node name="WalletCard" type="Panel" parent="MainPanel/Margin/RootVBox/Content/LeftColumn" unique_id=919861153]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="WalletMargin" type="MarginContainer" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/WalletCard" unique_id=1257202506]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="WalletLabel" type="Label" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/WalletCard/WalletMargin" unique_id=1359694491]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 1, 0.7, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 30
 text = "Wallet: $0"
-horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="GigLabel" type="Label" parent="MainPanel/VBox"]
+[node name="GigCard" type="Panel" parent="MainPanel/Margin/RootVBox/Content/LeftColumn" unique_id=2118166254]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="GigMargin" type="MarginContainer" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GigCard" unique_id=1995370105]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="GigVBox" type="VBoxContainer" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GigCard/GigMargin" unique_id=907472604]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="GigHeader" type="Label" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GigCard/GigMargin/GigVBox" unique_id=2116244685]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 1, 0.75)
+theme_override_font_sizes/font_size = 14
+text = "SELECTED GIG"
+
+[node name="GigLabel" type="Label" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GigCard/GigMargin/GigVBox" unique_id=1966265812]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.45, 0.95)
-theme_override_font_sizes/font_size = 20
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 0.9, 0.72, 0.98)
+theme_override_font_sizes/font_size = 22
 text = "Selected gig: -"
-horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="GearLabel" type="Label" parent="MainPanel/VBox"]
-unique_name_in_owner = true
+[node name="GigNav" type="HBoxContainer" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GigCard/GigMargin/GigVBox" unique_id=1514323970]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.9)
-theme_override_font_sizes/font_size = 17
-text = "Gear: -"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="GigNav" type="HBoxContainer" parent="MainPanel/VBox"]
-layout_mode = 2
+theme_override_constants/separation = 12
 alignment = 1
-theme_override_constants/separation = 16
 
-[node name="PrevGigButton" type="Button" parent="MainPanel/VBox/GigNav"]
+[node name="PrevGigButton" type="Button" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GigCard/GigMargin/GigVBox/GigNav" unique_id=65595876]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 44)
+custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-text = "PREV GIG"
+text = "PREV"
 
-[node name="GigPageLabel" type="Label" parent="MainPanel/VBox/GigNav"]
+[node name="GigPageLabel" type="Label" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GigCard/GigMargin/GigVBox/GigNav" unique_id=1577954089]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.6, 1)
 theme_override_font_sizes/font_size = 20
-text = "Gig 1/3"
+text = "Gig 1/5"
 horizontal_alignment = 1
 
-[node name="NextGigButton" type="Button" parent="MainPanel/VBox/GigNav"]
+[node name="NextGigButton" type="Button" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GigCard/GigMargin/GigVBox/GigNav" unique_id=1749205267]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 44)
+custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-text = "NEXT GIG"
+text = "NEXT"
 
-[node name="Buttons" type="VBoxContainer" parent="MainPanel/VBox"]
+[node name="GearCard" type="Panel" parent="MainPanel/Margin/RootVBox/Content/LeftColumn" unique_id=1103117438]
+custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
-size_flags_vertical = 3
-alignment = 1
-theme_override_constants/separation = 12
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
-[node name="PlayButton" type="Button" parent="MainPanel/VBox/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 58)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 24
-text = "PLAY GIG"
+[node name="GearMargin" type="MarginContainer" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GearCard" unique_id=639849733]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
 
-[node name="SandboxButton" type="Button" parent="MainPanel/VBox/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 48)
+[node name="GearVBox" type="VBoxContainer" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GearCard/GearMargin" unique_id=1300971836]
 layout_mode = 2
-size_flags_horizontal = 4
-text = "SANDBOX (FREE PLAY)"
+theme_override_constants/separation = 4
 
-[node name="ShopButton" type="Button" parent="MainPanel/VBox/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 48)
+[node name="GearHeader" type="Label" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GearCard/GearMargin/GearVBox" unique_id=1937073359]
 layout_mode = 2
-size_flags_horizontal = 4
-text = "SHOP / UPGRADES"
-
-[node name="HowToButton" type="Button" parent="MainPanel/VBox/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 48)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "HOW TO PLAY"
-
-[node name="QuitButton" type="Button" parent="MainPanel/VBox/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 48)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "QUIT"
-
-[node name="Hint" type="Label" parent="MainPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.78, 0.95, 0.75)
+theme_override_colors/font_color = Color(0.8, 0.85, 1, 0.75)
 theme_override_font_sizes/font_size = 14
-text = "Enter: Play | S: Shop | H: How to Play | Left/Right: Select | Esc: Back"
-horizontal_alignment = 1
+text = "GEAR"
+
+[node name="GearLabel" type="Label" parent="MainPanel/Margin/RootVBox/Content/LeftColumn/GearCard/GearMargin/GearVBox" unique_id=933017105]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.92, 1, 0.95)
+theme_override_font_sizes/font_size = 18
+text = "Gear: -"
 autowrap_mode = 3
 
-[node name="ShopPanel" type="Panel" parent="."]
+[node name="RightColumn" type="VBoxContainer" parent="MainPanel/Margin/RootVBox/Content" unique_id=221065543]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.8
+theme_override_constants/separation = 14
+
+[node name="ActionsCard" type="Panel" parent="MainPanel/Margin/RootVBox/Content/RightColumn" unique_id=1415218603]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="ActionsMargin" type="MarginContainer" parent="MainPanel/Margin/RootVBox/Content/RightColumn/ActionsCard" unique_id=836169719]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="Buttons" type="VBoxContainer" parent="MainPanel/Margin/RootVBox/Content/RightColumn/ActionsCard/ActionsMargin" unique_id=2061502172]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="ActionsTitle" type="Label" parent="MainPanel/Margin/RootVBox/Content/RightColumn/ActionsCard/ActionsMargin/Buttons" unique_id=292676462]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 1, 0.75)
+theme_override_font_sizes/font_size = 14
+text = "MAIN MENU"
+
+[node name="PlayButton" type="Button" parent="MainPanel/Margin/RootVBox/Content/RightColumn/ActionsCard/ActionsMargin/Buttons" unique_id=359331044]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "PLAY GIG"
+
+[node name="SandboxButton" type="Button" parent="MainPanel/Margin/RootVBox/Content/RightColumn/ActionsCard/ActionsMargin/Buttons" unique_id=59197531]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "SANDBOX (FREE PLAY)"
+
+[node name="ShopButton" type="Button" parent="MainPanel/Margin/RootVBox/Content/RightColumn/ActionsCard/ActionsMargin/Buttons" unique_id=1870188590]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "SHOP / UPGRADES"
+
+[node name="MusicButton" type="Button" parent="MainPanel/Margin/RootVBox/Content/RightColumn/ActionsCard/ActionsMargin/Buttons" unique_id=458055217]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "MUSIC"
+
+[node name="HowToButton" type="Button" parent="MainPanel/Margin/RootVBox/Content/RightColumn/ActionsCard/ActionsMargin/Buttons" unique_id=1803823574]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "HOW TO PLAY"
+
+[node name="ResetButton" type="Button" parent="MainPanel/Margin/RootVBox/Content/RightColumn/ActionsCard/ActionsMargin/Buttons" unique_id=1545202513]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "RESET PROGRESS"
+
+[node name="QuitButton" type="Button" parent="MainPanel/Margin/RootVBox/Content/RightColumn/ActionsCard/ActionsMargin/Buttons" unique_id=82814901]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "QUIT"
+
+[node name="Hint" type="Label" parent="MainPanel/Margin/RootVBox" unique_id=1443409085]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.95, 0.72)
+theme_override_font_sizes/font_size = 14
+text = "Enter: Play  |  S: Shop  |  M: Music  |  H: How to Play  |  Left/Right: Select  |  Esc: Back"
+horizontal_alignment = 1
+
+[node name="ShopPanel" type="Panel" parent="." unique_id=274027775]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -232,7 +370,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
 
-[node name="VBox" type="VBoxContainer" parent="ShopPanel"]
+[node name="VBox" type="VBoxContainer" parent="ShopPanel" unique_id=2086249523]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -245,7 +383,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 
-[node name="ShopTitle" type="Label" parent="ShopPanel/VBox"]
+[node name="ShopTitle" type="Label" parent="ShopPanel/VBox" unique_id=2079166068]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
@@ -253,7 +391,7 @@ theme_override_font_sizes/font_size = 40
 text = "GEAR SHOP"
 horizontal_alignment = 1
 
-[node name="ShopBody" type="Label" parent="ShopPanel/VBox"]
+[node name="ShopBody" type="Label" parent="ShopPanel/VBox" unique_id=779334377]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -264,7 +402,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="ShopPage" type="Label" parent="ShopPanel/VBox"]
+[node name="ShopPage" type="Label" parent="ShopPanel/VBox" unique_id=1536228343]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 1, 0.8, 1)
@@ -272,36 +410,36 @@ theme_override_font_sizes/font_size = 18
 text = "1 / 3"
 horizontal_alignment = 1
 
-[node name="Buttons" type="HBoxContainer" parent="ShopPanel/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="ShopPanel/VBox" unique_id=859702898]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 12
+alignment = 1
 
-[node name="ShopPrev" type="Button" parent="ShopPanel/VBox/Buttons"]
+[node name="ShopPrev" type="Button" parent="ShopPanel/VBox/Buttons" unique_id=1491022558]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(130, 46)
 layout_mode = 2
 text = "PREV"
 
-[node name="BuyButton" type="Button" parent="ShopPanel/VBox/Buttons"]
+[node name="BuyButton" type="Button" parent="ShopPanel/VBox/Buttons" unique_id=1792137365]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 46)
 layout_mode = 2
 text = "BUY"
 
-[node name="ShopNext" type="Button" parent="ShopPanel/VBox/Buttons"]
+[node name="ShopNext" type="Button" parent="ShopPanel/VBox/Buttons" unique_id=1435967248]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(130, 46)
 layout_mode = 2
 text = "NEXT"
 
-[node name="ShopBackButton" type="Button" parent="ShopPanel/VBox/Buttons"]
+[node name="ShopBackButton" type="Button" parent="ShopPanel/VBox/Buttons" unique_id=1665297324]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(130, 46)
 layout_mode = 2
 text = "BACK"
 
-[node name="TutorialPanel" type="Panel" parent="."]
+[node name="TutorialPanel" type="Panel" parent="." unique_id=1002767619]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -318,7 +456,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
 
-[node name="VBox" type="VBoxContainer" parent="TutorialPanel"]
+[node name="VBox" type="VBoxContainer" parent="TutorialPanel" unique_id=117956066]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -331,7 +469,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 
-[node name="TutorialTitle" type="Label" parent="TutorialPanel/VBox"]
+[node name="TutorialTitle" type="Label" parent="TutorialPanel/VBox" unique_id=893210741]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.55, 0.7, 1)
@@ -339,7 +477,7 @@ theme_override_font_sizes/font_size = 40
 text = "HOW TO PLAY"
 horizontal_alignment = 1
 
-[node name="TutorialBody" type="Label" parent="TutorialPanel/VBox"]
+[node name="TutorialBody" type="Label" parent="TutorialPanel/VBox" unique_id=1629082884]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -350,7 +488,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="TutorialPageLabel" type="Label" parent="TutorialPanel/VBox"]
+[node name="TutorialPageLabel" type="Label" parent="TutorialPanel/VBox" unique_id=1764441175]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.4, 0.95)
@@ -358,31 +496,135 @@ theme_override_font_sizes/font_size = 18
 text = "1 / 5"
 horizontal_alignment = 1
 
-[node name="Buttons" type="HBoxContainer" parent="TutorialPanel/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="TutorialPanel/VBox" unique_id=1844357922]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 12
+alignment = 1
 
-[node name="TutPrev" type="Button" parent="TutorialPanel/VBox/Buttons"]
+[node name="TutPrev" type="Button" parent="TutorialPanel/VBox/Buttons" unique_id=203775991]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 46)
 layout_mode = 2
 text = "BACK"
 
-[node name="TutPlay" type="Button" parent="TutorialPanel/VBox/Buttons"]
+[node name="TutPlay" type="Button" parent="TutorialPanel/VBox/Buttons" unique_id=1836021902]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 46)
 layout_mode = 2
 text = "PLAY GIG"
 
-[node name="TutNext" type="Button" parent="TutorialPanel/VBox/Buttons"]
+[node name="TutNext" type="Button" parent="TutorialPanel/VBox/Buttons" unique_id=166634581]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 46)
 layout_mode = 2
 text = "NEXT"
 
-[node name="TutBack" type="Button" parent="TutorialPanel/VBox/Buttons"]
+[node name="TutBack" type="Button" parent="TutorialPanel/VBox/Buttons" unique_id=1129751455]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 46)
 layout_mode = 2
 text = "MAIN MENU"
+
+[node name="MusicPanel" type="Panel" parent="." unique_id=682638614]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -240.0
+offset_right = 430.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inner")
+
+[node name="VBox" type="VBoxContainer" parent="MusicPanel" unique_id=1167131299]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="MusicTitle" type="Label" parent="MusicPanel/VBox" unique_id=1736156690]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "MUSIC ROOM"
+horizontal_alignment = 1
+
+[node name="MusicTrackLabel" type="Label" parent="MusicPanel/VBox" unique_id=448208822]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.6, 1)
+theme_override_font_sizes/font_size = 28
+text = "Track"
+horizontal_alignment = 1
+
+[node name="MusicInfoLabel" type="Label" parent="MusicPanel/VBox" unique_id=1335425961]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.9, 0.92, 1, 0.95)
+theme_override_font_sizes/font_size = 20
+text = "Info"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="MusicProgress" type="ProgressBar" parent="MusicPanel/VBox" unique_id=1944866134]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+max_value = 1.0
+show_percentage = false
+
+[node name="MusicStatusLabel" type="Label" parent="MusicPanel/VBox" unique_id=722014324]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 1, 0.8, 1)
+theme_override_font_sizes/font_size = 18
+text = "Stopped"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="MusicPanel/VBox" unique_id=1494402956]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="MusicPrev" type="Button" parent="MusicPanel/VBox/Buttons" unique_id=351321245]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 46)
+layout_mode = 2
+text = "PREV"
+
+[node name="MusicPlayStop" type="Button" parent="MusicPanel/VBox/Buttons" unique_id=1326907133]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 46)
+layout_mode = 2
+text = "PLAY / STOP"
+
+[node name="MusicNext" type="Button" parent="MusicPanel/VBox/Buttons" unique_id=1471571628]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 46)
+layout_mode = 2
+text = "NEXT"
+
+[node name="MusicBack" type="Button" parent="MusicPanel/VBox/Buttons" unique_id=404987900]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 46)
+layout_mode = 2
+text = "BACK"
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=946587295]
+unique_name_in_owner = true
+bus = &"Music"

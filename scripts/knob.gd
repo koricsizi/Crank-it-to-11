@@ -10,6 +10,7 @@ signal level_changed(value: int)
 var dragging: bool = false
 var hover: bool = false
 var pulse: float = 0.0
+var highlighted: bool = false
 
 @onready var knob_area: Control = $KnobArea
 
@@ -23,8 +24,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	pulse += delta
-	if value == 11 or hover or dragging:
+	if value == 11 or hover or dragging or highlighted:
 		queue_redraw()
+
+func set_highlighted(v: bool) -> void:
+	if highlighted == v:
+		return
+	highlighted = v
+	queue_redraw()
 
 func set_value(v: int, emit: bool = false) -> void:
 	var nv: int = clampi(v, min_value, max_value)
@@ -68,10 +75,18 @@ func _set_from_pos(local_pos: Vector2) -> void:
 func _draw() -> void:
 	var r: Rect2 = Rect2(Vector2.ZERO, size)
 	draw_rect(r, Color(0.06, 0.05, 0.09, 0.75), true)
-	draw_rect(r, Color(1.0, 0.4, 0.7, 0.18), false, 2.0)
+	var border_col: Color = Color(1.0, 0.4, 0.7, 0.18)
+	if highlighted:
+		border_col = Color(1.0, 0.9, 0.35, 0.95)
+	draw_rect(r, border_col, false, 2.0)
+	if highlighted:
+		var glow_a: float = 0.10 + (sin(pulse * 8.0) * 0.5 + 0.5) * 0.16
+		draw_rect(Rect2(Vector2(2, 2), size - Vector2(4, 4)), Color(1.0, 0.85, 0.2, glow_a), true)
+		var font_h: Font = get_theme_default_font()
+		draw_string(font_h, Vector2(0, 20), "TARGET", HORIZONTAL_ALIGNMENT_CENTER, int(size.x), 14, Color(1.0, 0.9, 0.45, 0.95))
 
 	var font: Font = get_theme_default_font()
-	draw_string(font, Vector2(20, 34), "AMP LEVEL", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.9, 0.85, 1.0, 0.9))
+	draw_string(font, Vector2(20, 34), "DRIVE", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.9, 0.85, 1.0, 0.9))
 	draw_string(font, Vector2(20, 58), "Push past ten. If you dare.", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.75, 0.7, 0.9, 0.7))
 
 	var center: Vector2 = knob_area.position + knob_area.size * 0.5
