@@ -29,7 +29,11 @@ extends Control
 @onready var tip_label: Label = %Tip
 @onready var restart_button: Button = %RestartButton
 @onready var menu_button: Button = %MenuButton
-@onready var message_panel: Panel = %MessagePanel
+@onready var pause_panel: ColorRect = %PausePanel
+@onready var resume_button: Button = %ResumeButton
+@onready var restart_pause_button: Button = %RestartPauseButton
+@onready var main_menu_pause_button: Button = %MainMenuPauseButton
+@onready var message_panel: ColorRect = %MessagePanel
 @onready var message_title: Label = %MessageTitle
 @onready var message_body: Label = %MessageBody
 @onready var wallet_label: Label = %WalletLabel
@@ -68,6 +72,18 @@ var prompts_hit: int = 0
 var seen_prompt_keys: Dictionary = {}
 var feedback_flash: float = 0.0
 var feedback_color: Color = Color(0.2, 1.0, 0.6, 1.0)
+var paused: bool = false
+
+# crowd sfx
+var crowd_cheer: float = 0.0
+var crowd_chant: float = 0.0
+var crowd_boo: float = 0.0
+var crowd_shout_timer: float = 0.8
+var crowd_shout_env: float = 0.0
+var crowd_shout_freq: float = 320.0
+var crowd_whistle_env: float = 0.0
+var crowd_whistle_freq: float = 1800.0
+var crowd_noise_lp: float = 0.0
 
 # mixer state
 var control_values: Dictionary = {
@@ -101,8 +117,6 @@ func _ready() -> void:
 	spectrum = _find_spectrum_instance()
 	_setup_audio_streams()
 	_connect_controls()
-	restart_button.pressed.connect(_on_restart_pressed)
-	menu_button.pressed.connect(_on_menu_pressed)
 	_apply_mix_to_audio()
 	_update_ui()
 	_start_show()
@@ -116,17 +130,33 @@ func _connect_controls() -> void:
 	knob.level_changed.connect(_on_knob_changed)
 	drop_button.toggled_state.connect(_on_button_toggled)
 	echo_button.toggled_state.connect(_on_button_toggled)
+	if restart_button != null:
+		restart_button.pressed.connect(_on_restart_pressed)
+	if menu_button != null:
+		menu_button.pressed.connect(_on_menu_pressed)
+	if resume_button != null:
+		resume_button.pressed.connect(_set_paused.bind(false))
+	if restart_pause_button != null:
+		restart_pause_button.pressed.connect(_on_restart_pressed)
+	if main_menu_pause_button != null:
+		main_menu_pause_button.pressed.connect(_on_menu_pressed)
 
 func _on_fader_changed(control_id: String, value: int) -> void:
+	if paused:
+		return
 	if control_values.has(control_id):
 		control_values[control_id] = clampi(value, 0, 11)
 		_apply_mix_to_audio()
 
 func _on_knob_changed(value: int) -> void:
+	if paused:
+		return
 	control_values["drive"] = clampi(value, 0, 11)
 	_apply_mix_to_audio()
 
 func _on_button_toggled(control_id: String, active: bool) -> void:
+	if paused:
+		return
 	if button_values.has(control_id):
 		button_values[control_id] = active
 		_apply_mix_to_audio()
@@ -173,7 +203,7 @@ func _load_song() -> void:
 	var gs: GameStateData = get_node_or_null("/root/GameState") as GameStateData
 	var idx: int = 0
 	if gs != null:
-		idx = int(gs.current_gig_index)
+		idx = int(gs.sandbox_song_index) if gs.sandbox_mode else int(gs.current_gig_index)
 		current_song = gs.get_song(idx)
 	else:
 		current_song = {"name":"Garage Warmup","venue":"The Rusty Plug","bpm":112.0,"length":60.0,"base_note":55.0,"pattern":[0,0,7,0,5,0,7,12],"events":[]}
@@ -229,8 +259,32 @@ func _start_show() -> void:
 	_clear_prompt_highlights()
 	running = true
 	finished = false
+	paused = false
 	game_state = "playing"
 	message_panel.visible = false
+	if pause_panel:
+		pause_panel.visible = false
+	# reset audio state (fixes end-screen buzz / restart issues)
+	crowd_cheer = 0.0
+	crowd_chant = 0.0
+	crowd_boo = 0.0
+	crowd_shout_env = 0.0
+	crowd_whistle_env = 0.0
+	crowd_shout_timer = 1.0
+	crowd_noise_lp = 0.0
+	for i in range(echo_buffer.size()):
+		echo_buffer[i] = 0.0
+	echo_index = 0
+	if music != null:
+		music.stop()
+		music.play()
+		playback = music.get_stream_playback() as AudioStreamGeneratorPlayback
+	if crowd_player != null:
+		crowd_player.stop()
+		crowd_player.play()
+	if alarm_player != null:
+		alarm_player.stop()
+		alarm_player.play()
 
 	if sandbox_mode:
 		status_label.text = "SANDBOX"
@@ -266,18 +320,49 @@ func _start_show() -> void:
 	_apply_mix_to_audio()
 
 func _on_restart_pressed() -> void:
+	_set_paused(false)
+	_stop_all_audio_players()
 	_start_show()
 
 func _on_menu_pressed() -> void:
+	_set_paused(false)
+	_stop_all_audio_players()
 	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+
+func _stop_all_audio_players() -> void:
+	if music:
+		music.stop()
+	if crowd_player:
+		crowd_player.stop()
+	if alarm_player:
+		alarm_player.stop()
+
+func _set_paused(value: bool) -> void:
+	if not running or finished:
+		paused = false
+		if pause_panel:
+			pause_panel.visible = false
+		return
+	paused = value
+	if pause_panel:
+		pause_panel.visible = paused
+	# mute alarm while paused to avoid annoying tone
+	if alarm_player:
+		alarm_player.volume_db = -80.0 if paused else 0.0
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
-			_on_menu_pressed()
+			if finished:
+				_on_menu_pressed()
+			else:
+				_set_paused(not paused)
 			return
 		if event.keycode == KEY_R:
 			_start_show()
+			return
+		# ignore gameplay shortcuts while paused or finished
+		if paused or finished:
 			return
 		# Quick keyboard control for master/drive convenience
 		if event.keycode >= KEY_0 and event.keycode <= KEY_9:
@@ -325,7 +410,7 @@ func _process(delta: float) -> void:
 	overdrive_amount = move_toward(overdrive_amount, drive_norm, delta * (2.0 + drive_norm * 2.0))
 	_fill_audio_buffers()
 
-	if running:
+	if running and not paused:
 		elapsed += delta
 		if sandbox_mode:
 			_update_sandbox()
@@ -441,6 +526,10 @@ func _update_gameplay(delta: float) -> void:
 				score += gained
 				status_label.text = "NAILED IT!"
 				_spawn_feedback("+%d  x%d" % [gained, combo], Color(0.35, 1.0, 0.7, 1.0))
+				if is_hot:
+					_trigger_crowd_shout("chant")
+				else:
+					_trigger_crowd_shout("cheer")
 		else:
 			if p_elapsed > 0.5:
 				target_hype_change -= 2.2
@@ -452,6 +541,7 @@ func _update_gameplay(delta: float) -> void:
 			hype -= 6.0
 			shake_amount = maxf(shake_amount, 4.0)
 			_spawn_feedback("MISS", Color(1.0, 0.35, 0.4, 1.0))
+			_trigger_crowd_shout("boo")
 
 	# advance prompt index
 	_advance_prompt_index()
@@ -647,6 +737,22 @@ func _win() -> void:
 	finished = true
 	game_state = "finished"
 	_clear_prompt_highlights()
+	# silence all generated audio on the end screen
+	if music:
+		music.stop()
+	if crowd_player:
+		crowd_player.stop()
+	if alarm_player:
+		alarm_player.stop()
+	crowd_cheer = 0.0
+	crowd_chant = 0.0
+	crowd_boo = 0.0
+	crowd_shout_env = 0.0
+	crowd_whistle_env = 0.0
+	crowd_noise_lp = 0.0
+	for i in range(echo_buffer.size()):
+		echo_buffer[i] = 0.0
+	echo_index = 0
 	var song_name: String = str(current_song.get("name", "Gig"))
 	var venue: String = str(current_song.get("venue", "Venue"))
 	var acc: int = int(round((float(prompts_hit) / float(maxi(1, prompts_total))) * 100.0)) if prompts_total > 0 else 0
@@ -662,12 +768,20 @@ func _win() -> void:
 		wallet = int(gs.money)
 	var best_line: String = ""
 	var rep_line: String = ""
+	var fame_line: String = ""
+	var unlock_line: String = ""
 	if gs != null:
 		var best: Dictionary = gs.best_results.get(song_name, {}) as Dictionary
 		if not best.is_empty():
 			best_line = "\nBest: %s (%d)" % [str(best.get("rank", "-")), int(best.get("score", 0))]
 		rep_line = "\nReputation: %d (%s)  (+%d)" % [int(gs.reputation), gs.career_title(), int(payout.get("rep_gain", 0))]
-	message_body.text = "You survived %s at %s!\n\nScore: %d\nBest combo: x%d\nPrompts: %d/%d (%d%%)\nCrowd energy: %d%%\nRank: %s%s%s\n\n%s\n\nPayout: $%d\nTax: -$%d\nPerformance bonus: +$%d\nGear bonus: +$%d\nGoal bonus: +$%d\nNet earned: +$%d\nWallet: $%d\n\n%s" % [song_name, venue, score, best_combo, prompts_hit, prompts_total, acc, int(hype), rank, best_line, rep_line, _format_goals(payout), int(payout.get("gross",0)), int(payout.get("tax",0)), int(payout.get("performance",0)), int(payout.get("upgrade_bonus",0)), int(payout.get("goal_bonus",0)), int(payout.get("net",0)), wallet, _unlock_text()]
+		fame_line = "\nFame: %d (%s)  (+%d)" % [int(gs.fame), gs.fame_title(), int(payout.get("fame_gain", 0))]
+		var new_city: String = str(payout.get("new_city_unlocked", ""))
+		if new_city != "":
+			unlock_line = "\n\nNEW CITY UNLOCKED: %s\nCheck Career Inbox for the email invitation!" % new_city
+		else:
+			unlock_line = "\n\n%s" % gs.next_city_unlock_hint()
+	message_body.text = "You survived %s at %s!\n\nScore: %d\nBest combo: x%d\nPrompts: %d/%d (%d%%)\nCrowd energy: %d%%\nRank: %s%s%s%s\n\n%s\n\nPayout: $%d\nTax: -$%d\nPerformance bonus: +$%d\nGear bonus: +$%d\nGoal bonus: +$%d\nNet earned: +$%d\nWallet: $%d%s" % [song_name, venue, score, best_combo, prompts_hit, prompts_total, acc, int(hype), rank, best_line, rep_line, fame_line, _format_goals(payout), int(payout.get("gross",0)), int(payout.get("tax",0)), int(payout.get("performance",0)), int(payout.get("upgrade_bonus",0)), int(payout.get("goal_bonus",0)), int(payout.get("net",0)), wallet, unlock_line]
 	restart_button.text = "PLAY AGAIN"
 	restart_button.visible = true
 	menu_button.visible = true
@@ -680,8 +794,26 @@ func _win() -> void:
 func _lose(title: String, body: String) -> void:
 	running = false
 	finished = true
+	paused = false
 	game_state = "finished"
 	_clear_prompt_highlights()
+	if pause_panel:
+		pause_panel.visible = false
+	if music:
+		music.stop()
+	if crowd_player:
+		crowd_player.stop()
+	if alarm_player:
+		alarm_player.stop()
+	crowd_cheer = 0.0
+	crowd_chant = 0.0
+	crowd_boo = 0.0
+	crowd_shout_env = 0.0
+	crowd_whistle_env = 0.0
+	crowd_noise_lp = 0.0
+	for i in range(echo_buffer.size()):
+		echo_buffer[i] = 0.0
+	echo_index = 0
 	var song_name: String = str(current_song.get("name", "Gig"))
 	var venue: String = str(current_song.get("venue", "Venue"))
 	var acc: int = int(round((float(prompts_hit) / float(maxi(1, prompts_total))) * 100.0)) if prompts_total > 0 else 0
@@ -697,12 +829,16 @@ func _lose(title: String, body: String) -> void:
 	message_title.text = title
 	var best_line: String = ""
 	var rep_line: String = ""
+	var fame_line: String = ""
+	var unlock_line: String = ""
 	if gs != null:
 		var best: Dictionary = gs.best_results.get(song_name, {}) as Dictionary
 		if not best.is_empty():
 			best_line = "\nBest: %s (%d)" % [str(best.get("rank", "-")), int(best.get("score", 0))]
 		rep_line = "\nReputation: %d (%s)  (+%d)" % [int(gs.reputation), gs.career_title(), int(payout.get("rep_gain", 0))]
-	message_body.text = "%s\n\nGig: %s @ %s\nScore: %d\nBest combo: x%d\nPrompts: %d/%d (%d%%)\nSurvived: %.1fs\nRank: %s%s%s\n\n%s\n\nPayout (reduced): $%d\nTax: -$%d\nGoal bonus: +$%d\nNet earned: +$%d\nWallet: $%d\n\nTip: Watch the highlighted control and don't crank everything to 11 for too long." % [body, song_name, venue, score, best_combo, prompts_hit, prompts_total, acc, elapsed, rank, best_line, rep_line, _format_goals(payout), int(payout.get("gross",0)), int(payout.get("tax",0)), int(payout.get("goal_bonus",0)), int(payout.get("net",0)), wallet]
+		fame_line = "\nFame: %d (%s)  (+%d)" % [int(gs.fame), gs.fame_title(), int(payout.get("fame_gain", 0))]
+		unlock_line = "\n\n%s" % gs.next_city_unlock_hint()
+	message_body.text = "%s\n\nGig: %s @ %s\nScore: %d\nBest combo: x%d\nPrompts: %d/%d (%d%%)\nSurvived: %.1fs\nRank: %s%s%s%s\n\n%s\n\nPayout (reduced): $%d\nTax: -$%d\nGoal bonus: +$%d\nNet earned: +$%d\nWallet: $%d%s\n\nTip: Better performance gives more fame and unlocks bigger cities." % [body, song_name, venue, score, best_combo, prompts_hit, prompts_total, acc, elapsed, rank, best_line, rep_line, fame_line, _format_goals(payout), int(payout.get("gross",0)), int(payout.get("tax",0)), int(payout.get("goal_bonus",0)), int(payout.get("net",0)), wallet, unlock_line]
 	restart_button.visible = true
 	restart_button.text = "TRY AGAIN"
 	menu_button.visible = true
@@ -877,6 +1013,22 @@ func _fill_music_buffer() -> void:
 	var frames: int = int(playback.get_frames_available())
 	if frames <= 0:
 		return
+	# After show ends, output silence so the end screen isn't noisy.
+	if not running and not sandbox_mode:
+		for i: int in range(frames):
+			if echo_buffer.size() > 0:
+				echo_buffer[echo_index] = 0.0
+				echo_index = (echo_index + 1) % echo_length
+			playback.push_frame(Vector2.ZERO)
+		return
+	# While paused, keep buffer filled with silence (prevents stuck/buzzing tail).
+	if paused:
+		for i: int in range(frames):
+			if echo_buffer.size() > 0:
+				echo_buffer[echo_index] = echo_buffer[echo_index] * 0.8
+				echo_index = (echo_index + 1) % echo_length
+			playback.push_frame(Vector2.ZERO)
+		return
 	var base_freq: float = current_base_note
 	var beat: float = current_bpm
 	var sec_per_beat: float = 60.0 / maxf(beat, 1.0)
@@ -966,25 +1118,110 @@ func _fill_music_buffer() -> void:
 		playback.push_frame(Vector2(out_sample, out_sample))
 		phase = fmod(phase + note / sample_rate, 1.0)
 
+func _trigger_crowd_shout(kind: String = "cheer") -> void:
+	if kind == "chant":
+		crowd_chant = maxf(crowd_chant, 0.95)
+		crowd_shout_env = maxf(crowd_shout_env, 1.0)
+		crowd_shout_freq = randf_range(180.0, 320.0)
+		crowd_shout_timer = randf_range(1.2, 2.0)
+	elif kind == "boo":
+		crowd_boo = maxf(crowd_boo, 0.9)
+		crowd_shout_env = maxf(crowd_shout_env, 0.7)
+		crowd_shout_freq = randf_range(120.0, 180.0)
+		crowd_shout_timer = randf_range(0.4, 0.8)
+	else:
+		crowd_cheer = maxf(crowd_cheer, 0.9)
+		crowd_shout_env = maxf(crowd_shout_env, 0.9)
+		crowd_shout_freq = randf_range(420.0, 920.0)
+		crowd_shout_timer = randf_range(0.15, 0.35)
+		if rng.randf() < 0.45:
+			crowd_whistle_env = maxf(crowd_whistle_env, 0.8)
+			crowd_whistle_freq = randf_range(1400.0, 2600.0)
+
 func _fill_crowd_buffer() -> void:
 	var pb: AudioStreamGeneratorPlayback = crowd_player.get_stream_playback() as AudioStreamGeneratorPlayback
 	if pb == null:
 		return
 	var frames: int = pb.get_frames_available()
 	var hype_factor: float = 0.65 if sandbox_mode else (hype / 100.0)
-	var vol: float = clampf(hype_factor * 0.18 + _mix_power() * 0.06, 0.0, 0.25)
+	var base_vol: float = clampf(0.03 + hype_factor * 0.20 + _mix_power() * 0.04, 0.0, 0.28)
+
+	# On the end screen, fade crowd sounds out quickly then stay silent.
+	if not running and not sandbox_mode:
+		for i: int in range(frames):
+			crowd_phase += 1.0 / sample_rate
+			var white: float = (rng.randf() * 2.0 - 1.0)
+			crowd_noise_lp = lerpf(crowd_noise_lp, white, 0.08)
+			var tail: float = crowd_noise_lp * 0.01 * (crowd_cheer + crowd_chant + crowd_boo)
+			tail += sin(crowd_phase * 140.0 * TAU) * 0.01 * crowd_chant
+			tail += (rng.randf() * 2.0 - 1.0) * 0.01 * crowd_cheer
+			tail = clampf(tail, -0.2, 0.2)
+			pb.push_frame(Vector2(tail, tail * 0.9))
+			crowd_cheer = maxf(0.0, crowd_cheer - 0.002)
+			crowd_chant = maxf(0.0, crowd_chant - 0.002)
+			crowd_boo = maxf(0.0, crowd_boo - 0.003)
+			crowd_shout_env = maxf(0.0, crowd_shout_env - 0.003)
+			crowd_whistle_env = maxf(0.0, crowd_whistle_env - 0.003)
+		return
+
+	# Pause = no crowd noise buildup
+	if paused:
+		for i: int in range(frames):
+			pb.push_frame(Vector2.ZERO)
+		return
+
 	for i: int in range(frames):
 		crowd_phase += 1.0 / sample_rate
-		var n: float = (rng.randf() * 2.0 - 1.0) * vol
-		var murmur: float = sin(crowd_phase * 120.0 * TAU) * vol * 0.1
-		pb.push_frame(Vector2(n + murmur, n - murmur))
+		var white: float = (rng.randf() * 2.0 - 1.0)
+		crowd_noise_lp = lerpf(crowd_noise_lp, white, 0.08)
+		var murmur: float = crowd_noise_lp * base_vol
+		murmur += sin(crowd_phase * 95.0 * TAU) * base_vol * 0.08
+		murmur += sin(crowd_phase * 165.0 * TAU + 0.4) * base_vol * 0.05
+
+		var cheer_noise: float = (rng.randf() * 2.0 - 1.0) * crowd_cheer * 0.16
+		var cheer_tone: float = sin(crowd_phase * crowd_shout_freq * TAU) * crowd_shout_env * 0.05 * crowd_cheer
+		cheer_tone += sin(crowd_phase * crowd_shout_freq * 1.52 * TAU) * crowd_shout_env * 0.03 * crowd_cheer
+
+		var chant_pulse: float = 0.5 + 0.5 * sin(crowd_phase * 2.2 * TAU)
+		var chant: float = sin(crowd_phase * 140.0 * TAU) * chant_pulse * crowd_chant * 0.07
+		chant += crowd_noise_lp * chant_pulse * crowd_chant * 0.04
+
+		var boo: float = sin(crowd_phase * 90.0 * TAU) * crowd_boo * 0.05
+		boo += crowd_noise_lp * crowd_boo * 0.03
+
+		var whistle: float = sin(crowd_phase * crowd_whistle_freq * TAU) * crowd_whistle_env * 0.035
+		whistle += sin(crowd_phase * crowd_whistle_freq * 2.0 * TAU) * crowd_whistle_env * 0.01
+
+		var sample_l: float = clampf(murmur + cheer_noise + cheer_tone + chant + boo + whistle, -0.9, 0.9)
+		var sample_r: float = clampf(murmur * 0.92 + cheer_noise * 0.85 - cheer_tone * 0.8 + chant + boo + whistle * 0.9, -0.9, 0.9)
+		pb.push_frame(Vector2(sample_l, sample_r))
+
+		crowd_cheer = maxf(0.0, crowd_cheer - 0.00018)
+		crowd_chant = maxf(0.0, crowd_chant - 0.00009)
+		crowd_boo = maxf(0.0, crowd_boo - 0.00035)
+		crowd_shout_env = maxf(0.0, crowd_shout_env - 0.0008)
+		crowd_whistle_env = maxf(0.0, crowd_whistle_env - 0.00035)
+
+		# occasional random chant/cheer bursts while playing
+		if running and not sandbox_mode:
+			crowd_shout_timer -= 1.0 / sample_rate
+			if crowd_shout_timer <= 0.0:
+				if hype_factor > 0.72 and rng.randf() < 0.35:
+					_trigger_crowd_shout("chant")
+				elif hype_factor > 0.45 and rng.randf() < 0.25:
+					_trigger_crowd_shout("cheer")
+				elif hype_factor < 0.25 and rng.randf() < 0.2:
+					_trigger_crowd_shout("boo")
+				crowd_shout_timer = randf_range(1.2, 3.0)
 
 func _fill_alarm_buffer() -> void:
 	var pb: AudioStreamGeneratorPlayback = alarm_player.get_stream_playback() as AudioStreamGeneratorPlayback
 	if pb == null:
 		return
 	var frames: int = pb.get_frames_available()
-	var danger: float = 0.0 if sandbox_mode else clampf((heat - 70.0) / 30.0, 0.0, 1.0)
+	var danger: float = 0.0
+	if running and not sandbox_mode and not paused:
+		danger = clampf((heat - 70.0) / 30.0, 0.0, 1.0)
 	for i: int in range(frames):
 		alarm_phase += 1.0 / sample_rate
 		var s: float = 0.0

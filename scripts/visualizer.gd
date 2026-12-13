@@ -1,4 +1,4 @@
-﻿class_name ShowVisualizer
+class_name ShowVisualizer
 extends Node2D
 
 @export var max_radius: float = 420.0

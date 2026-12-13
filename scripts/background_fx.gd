@@ -1,4 +1,4 @@
-﻿class_name BackgroundFX
+class_name BackgroundFX
 extends Node2D
 
 @export var lane_count: int = 36

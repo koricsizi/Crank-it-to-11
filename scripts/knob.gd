@@ -1,4 +1,4 @@
-﻿class_name AmpKnob
+class_name AmpKnob
 extends Control
 
 signal level_changed(value: int)

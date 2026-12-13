@@ -1,4 +1,4 @@
-﻿class_name VSliderFader
+class_name VSliderFader
 extends Control
 
 signal value_changed(control_id: String, value: int)
